@@ -24,17 +24,38 @@ Unlike the Extended Kalman Filter (EKF) which utilizes mathematical Jacobians (f
 
 ---
 
-## 🚀 Execution & Methodology
+## 🚀 Quick Start & Execution
 
-### 1. Data Processing
-Data extraction from the ArduIMU+ V2 and `Vicon` motion capture system `.mat` files carries over from P1a. The raw data includes a \(3\times3\) rotation matrix alongside the synchronized timestamps. *(Note: Actual dataset files are ignored natively in the repo to save space).*
+### Requirements
 
-### 2. Algorithmic Breakdown
-The framework explores non-linear orientation techniques:
-- **Sigma Point Generation:** Selecting deterministic sample points around the current state estimate representing the covariance matrix.
-- **Process Model (Prediction):** Updating the sigma point attitude states using rotational quaternions via the incoming gyroscope data.
-- **Measurement Model (Update):** Projecting these states into expected accelerometer and magnetometer measurements to fuse with the actual sensor readings, rectifying the prediction via Kalman Gain.
-- **Ground Truth Validation:** The calculated orientation (roll, pitch, yaw) curves are directly compared against the `Vicon` validation curves, benchmarking against the prior Madgwick baseline.
+```bash
+pip install numpy scipy matplotlib
+# Optional for videos: pip install ffmpeg-python
+```
+
+### Usage
+
+```bash
+# Open Code directory
+cd Code/
+
+# Training mode (with ground truth)
+python Wrapper.py train
+
+# Testing mode (no ground truth)  
+python Wrapper.py test
+
+# Add --video flag for 3D animations
+python Wrapper.py train --video
+```
+
+### Outputs
+
+- **Plots:** `./Code/plots/Dataset_{idx}_{mode}_orientation_results.png`
+- **Videos:** `./Code/outputs/{mode}_animation_dataset_{idx}_{mode}.mp4` (with `--video`)
+- **Metrics:** RMSE error analysis (training mode only)
+
+> **Note:** The code will automatically create the output folders if they are not found.
 
 ---
 
@@ -43,6 +64,7 @@ The framework explores non-linear orientation techniques:
 ```text
 RBE595-UKF-Attitude-Estimation-P1b/
 ├── Code/                  # Extraction processing and UKF Python algorithms
+│   └── Wrapper.py         # Main execution script
 ├── Data/                  # (Gitignored) Testing and Training sets for IMU and Vicon
 ├── IMUParams.mat          # (Gitignored) Calibration matrices for Accelerometer Biases
 ├── Report.pdf             # Exhaustive mathematical formulation and resulting plots
